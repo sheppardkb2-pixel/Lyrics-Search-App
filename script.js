@@ -5,6 +5,25 @@ const more = document.getElementById('more');
 
 const apiURL = 'https://api.lyrics.ovh';
 
+async function fetchData(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status}).`);
+  }
+
+  return response.json();
+}
+
+function showMessage(message) {
+  result.replaceChildren();
+  more.replaceChildren();
+
+  const paragraph = document.createElement('p');
+  paragraph.textContent = message;
+  result.appendChild(paragraph);
+}
+
 // Search by song or artist
 async function searchSongs(term) {
   showMessage('Searching...');
@@ -13,7 +32,7 @@ async function searchSongs(term) {
     const data = await fetchData(
       `${apiURL}/suggest/${encodeURIComponent(term)}`
     );
-    showData(data);
+    showDataSafe(data);
   } catch (error) {
     console.error('Unable to search for songs:', error);
     showMessage('Unable to search right now. Please try again.');
@@ -68,19 +87,24 @@ function showDataUnsafe(lyrics) {
 }
 
 function showDataSafe(lyrics) {
-  result.innerHTML = '';
-  more.innerHTML = '';
+  result.replaceChildren();
+  more.replaceChildren();
+
+  if (!Array.isArray(lyrics.data) || lyrics.data.length === 0) {
+    showMessage('No songs found. Try another search.');
+    return;
+  }
 
   const ul = document.createElement('ul');
   ul.className = 'songs';
 
-  data.data.forEach((song) => {
-    const item = document.createElement('li');
-    const label = document.createElement('span');
-    const artist = document.createElement('strong');
+  lyrics.data.forEach((song) => {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    const strong = document.createElement('strong');
 
-    artist.textContent = song.artist.name;
-    label.append(artist, ` - ${song.title}`);
+    strong.textContent = song.artist.name;
+    span.append(strong, ` - ${song.title}`);
 
     const button = document.createElement('button');
     button.className = 'btn';
@@ -89,18 +113,18 @@ function showDataSafe(lyrics) {
     button.dataset.artist = song.artist.name;
     button.dataset.songtitle = song.title;
 
-    item.append(label, button);
-    list.appendChild(item);
+    li.append(span, button);
+    ul.appendChild(li);
   });
 
-  result.appendChild(list);
+  result.appendChild(ul);
 
-  if (data.prev) {
-    addPageButton('Prev', data.prev);
+  if (lyrics.prev) {
+    addPageButton('Prev', lyrics.prev);
   }
 
-  if (data.next) {
-    addPageButton('Next', data.next);
+  if (lyrics.next) {
+    addPageButton('Next', lyrics.next);
   }
 }
 
@@ -133,7 +157,7 @@ async function getMoreSongs(url) {
 
   try {
     const data = await fetchData(pageUrl.href);
-    showData(data);
+    showDataSafe(data);
   } catch (error) {
     console.error('Unable to load more songs:', error);
     showMessage('Unable to load more songs. Please try again.');
