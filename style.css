@@ -32,7 +32,6 @@ header {
   align-items: center;
   justify-content: center;
   padding: 100px 0;
-  /* Position this relative so we can position its descendant using absolute */
   position: relative;
 }
 
@@ -43,13 +42,10 @@ header::after {
   left: 0;
   height: 100%;
   width: 100%;
-  /* Adjust this to your preference */
   background-color: rgba(0, 0, 0, 0.4);
 }
 
-/* Select everything in the header */
 header * {
-  /* The higher the z-index the more on top or closer to us */
   z-index: 1;
 }
 
@@ -83,7 +79,6 @@ form button {
   padding: 13px 30px;
 }
 
-/* Injecting the btn class via JS */
 .btn {
   background-color: #8d56fd;
   border: 0;
@@ -92,7 +87,6 @@ form button {
   padding: 4px 10px;
 }
 
-/* We won't see these styles until we fetch the data from the API */
 ul.songs {
   list-style-type: none;
   padding: 0;
@@ -119,7 +113,6 @@ ul.songs li {
   text-align: center;
 }
 
-/* Previous and Next buttons have a class of centered */
 .centered {
   display: flex;
   justify-content: center;
